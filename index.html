@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Grade Management System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f7f7f7;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      padding: 20px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 15px;
+      border: none;
+      background: #007BFF;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .results {
+      margin-top: 20px;
+      padding: 10px;
+      border: 1px solid #ddd;
+      background: #fafafa;
+      border-radius: 5px;
+    }
+    pre {
+      background: #eee;
+      padding: 10px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>📘 Student Grade Management System</h1>
+  <div class="container">
+    <label for="roll">Roll No:</label>
+    <input type="number" id="roll" placeholder="Enter Roll Number" />
+
+    <label for="name">Name:</label>
+    <input type="text" id="name" placeholder="Enter Student Name" />
+
+    <label for="marks">Marks:</label>
+    <input type="number" id="marks" placeholder="Enter Marks (0-100)" />
+
+    <button onclick="addStudentFromForm()">Add Student</button>
+    <button onclick="showResults()">Show Results</button>
+
+    <div class="results" id="output"></div>
+  </div>
+
+  <script>
+    // ----------------------------
+    // GLOBAL SCOPE
+    // ----------------------------
+    var students = []; // global student list
+
+    // ----------------------------
+    // FUNCTIONS
+    // ----------------------------
+
+    // Function Declaration (hoisting works)
+    function addStudent(rollNo, name, marks) {
+      students.push({ rollNo, name, marks });
+    }
+
+    // Function Expression
+    const calculateGrade = function (marks) {
+      if (marks >= 90) return "A";
+      if (marks >= 75) return "B";
+      if (marks >= 50) return "C";
+      return "F";
+    };
+
+    // Arrow Function
+    const assignGrades = () =>
+      students.map((stu) => ({
+        ...stu,
+        grade: calculateGrade(stu.marks),
+      }));
+
+    // ----------------------------
+    // SCOPE
+    // ----------------------------
+    function calculateAverage() {
+      let total = 0; // block scope variable
+      const count = students.length;
+      for (let stu of students) {
+        total += stu.marks;
+      }
+      return total / count;
+    }
+
+    // ----------------------------
+    // ARRAY METHODS
+    // ----------------------------
+    function getPassedStudents() {
+      return students.filter((stu) => stu.marks >= 50);
+    }
+
+    function classAverage() {
+      return (
+        students.reduce((sum, stu) => sum + stu.marks, 0) / students.length
+      );
+    }
+
+    function findStudent(rollNo) {
+      return students.find((stu) => stu.rollNo == rollNo);
+    }
+
+    function printStudents() {
+      let result = "";
+      students.forEach((stu) => {
+        result += `Roll No: ${stu.rollNo}, Name: ${stu.name}, Marks: ${stu.marks}\n`;
+      });
+      return result;
+    }
+
+    // ----------------------------
+    // HOISTING DEMONSTRATION
+    // ----------------------------
+    console.log(hoistedVar); // undefined due to var hoisting
+    var hoistedVar = "I was hoisted!";
+
+    sayHello(); // function declaration hoisting
+    function sayHello() {
+      console.log("Hello! Function hoisting works.");
+    }
+
+    // ----------------------------
+    // UI FUNCTIONS
+    // ----------------------------
+    function addStudentFromForm() {
+      const roll = document.getElementById("roll").value;
+      const name = document.getElementById("name").value;
+      const marks = parseInt(document.getElementById("marks").value);
+
+      if (roll && name && !isNaN(marks)) {
+        addStudent(roll, name, marks);
+        document.getElementById("output").innerHTML =
+          `<p>✅ Student <b>${name}</b> added!</p>`;
+        document.getElementById("roll").value = "";
+        document.getElementById("name").value = "";
+        document.getElementById("marks").value = "";
+      } else {
+        alert("Please fill all fields correctly.");
+      }
+    }
+
+    function showResults() {
+      let output = "<h3>📊 Student Report</h3>";
+
+      // Print all students
+      output += "<pre>" + printStudents() + "</pre>";
+
+      // Show grades
+      output += "<b>With Grades:</b><br><pre>" + 
+        JSON.stringify(assignGrades(), null, 2) + "</pre>";
+
+      // Passed students
+      output += "<b>Passed Students:</b><br><pre>" + 
+        JSON.stringify(getPassedStudents(), null, 2) + "</pre>";
+
+      // Class average
+      output += "<b>Class Average:</b> " + classAverage().toFixed(2) + "<br>";
+
+      // Find specific student
+      let searchRoll = 1; // Example: searching for Roll No 1
+      let found = findStudent(searchRoll);
+      output += `<b>Find Student (Roll ${searchRoll}):</b><br><pre>` + 
+        JSON.stringify(found, null, 2) + "</pre>";
+
+      document.getElementById("output").innerHTML = output;
+    }
+  </script>
+</body>
+</html>
